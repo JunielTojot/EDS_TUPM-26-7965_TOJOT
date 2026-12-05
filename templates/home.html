@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Home — IND-04{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Process Outlier Detection (IND-04)</h1>
+  <p style="color:#9ca3af;">Pillar 5: Industrial Process and Waste • Student: Juniel David Tojot (TUPM-26-7965)</p>
+  <p>Automated Python and Flask workflow for filtering process records, computing descriptive statistics, detecting outliers via the 1.5×IQR rule, and rendering static and animated visualizations.</p>
+</div>
+
+{% if error %}
+  <div class="alert">{{ error }}</div>
+{% elif overview %}
+  <div class="cards">
+    <div class="card"><div style="color:#9ca3af;font-size:12px;">Raw Rows</div><h2>{{ overview.raw_rows }}</h2></div>
+    <div class="card"><div style="color:#9ca3af;font-size:12px;">Filtered Rows</div><h2>{{ overview.filtered_rows }}</h2></div>
+    <div class="card"><div style="color:#9ca3af;font-size:12px;">Group Column</div><h2>{{ overview.group_col or "All" }}</h2></div>
+    <div class="card"><div style="color:#9ca3af;font-size:12px;">Flagged Outliers</div><h2>{{ overview.total_outliers }}</h2></div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Analytics — IND-04{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>IND-04 Statistical & Outlier Analytics</h1>
+  <p style="color:#9ca3af;">1.5×IQR summary metrics, static plots, and cumulative mean convergence animation.</p>
+</div>
+
+{% if error %}
+  <div class="alert">{{ error }}</div>
+{% else %}
+  <div class="card" style="overflow-x:auto;">
+    <h3>Group Summary Table</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Group</th><th>Metric</th><th>Count</th><th>Mean</th><th>Median</th><th>Std</th><th>IQR</th><th>Skew</th><th>Outliers</th><th>Outlier %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.group }}</td><td>{{ r.metric }}</td><td>{{ r.count }}</td><td>{{ r.mean }}</td>
+          <td>{{ r.median }}</td><td>{{ r.std }}</td><td>{{ r.iqr }}</td><td>{{ r.skew }}</td>
+          <td>{{ r.outlier_count }}</td><td>{{ r.outlier_pct }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Outlier Counts by Metric & Group</h4>
+      <img src="{{ url_for('serve_outputs', filename='static/ind04_outlier_counts.png') }}" alt="Outlier Counts">
+    </div>
+    <div class="card">
+      <h4>Distribution & IQR Fences</h4>
+      <img src="{{ url_for('serve_outputs', filename='static/ind04_boxplot.png') }}" alt="Boxplot">
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Cumulative Mean Convergence Animation</h4>
+    <img src="{{ url_for('serve_outputs', filename='animations/ind04_convergence.gif') }}" alt="Convergence Animation">
+  </div>
+{% endif %}
+{% endblock %}

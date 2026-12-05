@@ -1,0 +1,15 @@
+{
+  "topic_id": "IND-04",
+  "student_id": "TUPM-26-7965",
+  "raw_rows": 10000,
+  "clean_rows": 10000,
+  "filtered_rows": 10000,
+  "group_col": null,
+  "metrics": [
+    "Temperature_C",
+    "Vibration_mm_s",
+    "Pressure_bar",
+    "Humidity_%"
+  ],
+  "total_outliers": 200
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}IND-04 Process Outlier Detection{% endblock %}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0b0f17; color: #e5e7eb; }
+    nav { background: #111827; border-bottom: 1px solid #1f2937; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    nav a { color: #e5e7eb; text-decoration: none; margin-left: 14px; font-size: 14px; }
+    nav a:hover { color: #f43f5e; }
+    .brand { font-weight: bold; color: #f43f5e; letter-spacing: 0.5px; }
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #1f2937; padding: 9px 10px; text-align: left; }
+    th { color: #9ca3af; font-weight: 600; }
+    input, textarea { width: 100%; padding: 9px; margin: 6px 0 14px 0; border-radius: 6px; border: 1px solid #374151; background: #0b0f17; color: #f9fafb; box-sizing: border-box; }
+    .btn { background: #e11d48; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; background: #1f2937; border-left: 4px solid #f43f5e; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    img { width: 100%; border-radius: 8px; border: 1px solid #1f2937; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand">IND-04 • TUPM-26-7965</div>
+    <div>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('analytics') }}">Analytics</a>
+      <a href="{{ url_for('students') }}">Students</a>
+      <a href="{{ url_for('about') }}">About</a>
+      <a href="{{ url_for('contact') }}">Contact</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('logout') }}">Logout ({{ current_user.username }})</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+  <div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}
+        <div class="alert">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
