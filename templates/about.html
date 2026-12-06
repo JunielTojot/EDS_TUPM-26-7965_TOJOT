@@ -1,9 +1,9 @@
+<!-- templates/about.html -->
 {% extends "base.html" %}
 {% block title %}About — IND-04{% endblock %}
 {% block content %}
 <div class="card">
-  <h1>About IND-04</h1>
-  <p>This application implements a modular Python and Flask pipeline for process outlier detection using Pandas, NumPy, Matplotlib, and Pillow.</p>
-  <p>Outliers are flagged outside the lower and upper fences of Q1 − 1.5×IQR and Q3 + 1.5×IQR across selected numeric process metrics and comparison groups.</p>
+  <h2>About Topic ID IND-04</h2>
+  <p>This module flags unusual industrial telemetry readings using the 1.5 × IQR rule across operation modes and six numerical process variables while emphasizing that statistical flags require engineering verification rather than acting as automatic fault confirmations.</p>
 </div>
 {% endblock %}

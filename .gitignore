@@ -5,3 +5,5 @@ __pycache__/
 instance/
 .env
 .DS_Store
+
+ind04_analytics.db

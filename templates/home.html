@@ -1,20 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Home — IND-04{% endblock %}
+{% block title %}Overview — IND-04{% endblock %}
 {% block content %}
 <div class="card">
-  <h1>Process Outlier Detection (IND-04)</h1>
-  <p style="color:#9ca3af;">Pillar 5: Industrial Process and Waste • Student: Juniel David Tojot (TUPM-26-7965)</p>
-  <p>Automated Python and Flask workflow for filtering process records, computing descriptive statistics, detecting outliers via the 1.5×IQR rule, and rendering static and animated visualizations.</p>
+  <h2>IND-04 Process Outlier Detection — Overview</h2>
+  <p>Statistical rule: values outside <strong>[Q1 − 1.5 × IQR, Q3 + 1.5 × IQR]</strong> within each operation mode. A statistical flag does not confirm a production fault.</p>
+  <div class="grid-cards">
+    <div class="card">
+      <strong>Raw Rows</strong>
+      <div style="font-size: 1.5rem; margin-top: 6px;">{{ raw_rows }}</div>
+    </div>
+    <div class="card">
+      <strong>Clean Rows</strong>
+      <div style="font-size: 1.5rem; margin-top: 6px;">{{ clean_rows }}</div>
+    </div>
+    <div class="card">
+      <strong>Flagged Outliers (1.5×IQR)</strong>
+      <div style="font-size: 1.5rem; margin-top: 6px;">{{ total_outliers }}</div>
+    </div>
+    <div class="card">
+      <strong>Overall Outlier Rate</strong>
+      <div style="font-size: 1.5rem; margin-top: 6px;">{{ overall_outlier_pct }}%</div>
+    </div>
+  </div>
 </div>
 
-{% if error %}
-  <div class="alert">{{ error }}</div>
-{% elif overview %}
-  <div class="cards">
-    <div class="card"><div style="color:#9ca3af;font-size:12px;">Raw Rows</div><h2>{{ overview.raw_rows }}</h2></div>
-    <div class="card"><div style="color:#9ca3af;font-size:12px;">Filtered Rows</div><h2>{{ overview.filtered_rows }}</h2></div>
-    <div class="card"><div style="color:#9ca3af;font-size:12px;">Group Column</div><h2>{{ overview.group_col or "All" }}</h2></div>
-    <div class="card"><div style="color:#9ca3af;font-size:12px;">Flagged Outliers</div><h2>{{ overview.total_outliers }}</h2></div>
-  </div>
-{% endif %}
+<div class="card">
+  <h3>Operation Mode Record Counts</h3>
+  <table>
+    <thead>
+      <tr><th>Operation Mode</th><th>Records</th></tr>
+    </thead>
+    <tbody>
+      {% for mode, cnt in mode_counts.items() %}
+      <tr><td>{{ mode }}</td><td>{{ cnt }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

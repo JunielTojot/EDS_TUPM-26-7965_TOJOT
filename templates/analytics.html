@@ -1,48 +1,112 @@
 {% extends "base.html" %}
 {% block title %}Analytics — IND-04{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>IND-04 Statistical & Outlier Analytics</h1>
-  <p style="color:#9ca3af;">1.5×IQR summary metrics, static plots, and cumulative mean convergence animation.</p>
+<div class="card" style="padding: 24px; margin-bottom: 22px;">
+  <h2 style="margin: 0 0 8px 0; font-size: 1.4rem;">Outlier Diagnostics & Summary Table</h2>
+  <p style="margin: 0 0 18px 0; color: #9ca3af; font-size: 0.9rem; line-height: 1.55;">
+    Telemetry records are evaluated per <strong>operation mode</strong> across six process metrics using the
+    <strong>1.5 × IQR</strong> fence rule (<code>[Q1 − 1.5 × IQR, Q3 + 1.5 × IQR]</code>). Filter by mode or metric below to isolate anomalies and log an audit entry.
+  </p>
+
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div style="margin-bottom: 14px;">
+      <label style="display: block; font-size: 0.85rem; color: #d1d5db; margin-bottom: 6px;">
+        {{ form.operation_mode.label.text }}:
+      </label>
+      {{ form.operation_mode() }}
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label style="display: block; font-size: 0.85rem; color: #d1d5db; margin-bottom: 6px;">
+        {{ form.metric.label.text }}:
+      </label>
+      {{ form.metric() }}
+    </div>
+
+    {{ form.submit() }}
+  </form>
 </div>
 
-{% if error %}
-  <div class="alert">{{ error }}</div>
-{% else %}
-  <div class="card" style="overflow-x:auto;">
-    <h3>Group Summary Table</h3>
-    <table>
+<div class="card" style="padding: 24px; margin-bottom: 22px;">
+  <h2 style="margin: 0 0 8px 0; font-size: 1.4rem;">Visual Diagnostics</h2>
+  <p style="margin: 0 0 20px 0; color: #9ca3af; font-size: 0.9rem; line-height: 1.55;">
+    Together, these three views show baseline spread, where extreme readings concentrate across operating states, and whether sample averages stabilize over time.
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+    <div>
+      <h3 style="margin: 0 0 8px 0; font-size: 1rem;">Boxplot & Spread</h3>
+      <img src="{{ url_for('static', filename=plots.boxplot) }}" alt="Boxplot Chart"
+           style="width: 100%; border-radius: 8px; display: block; margin-bottom: 8px;">
+      <p style="margin: 0; color: #9ca3af; font-size: 0.84rem; line-height: 1.5;">
+        Highlights median center, interquartile box width, whiskers, and points falling outside the 1.5 × IQR bounds.
+      </p>
+    </div>
+
+    <div>
+      <h3 style="margin: 0 0 8px 0; font-size: 1rem;">Outliers by Metric & Mode</h3>
+      <img src="{{ url_for('static', filename=plots.outlier_counts) }}" alt="Outlier Counts Chart"
+           style="width: 100%; border-radius: 8px; display: block; margin-bottom: 8px;">
+      <p style="margin: 0; color: #9ca3af; font-size: 0.84rem; line-height: 1.5;">
+        Shows how flagged points distribute across operating modes so high-volume active runs don't mask rarer states.
+      </p>
+    </div>
+
+    <div>
+      <h3 style="margin: 0 0 8px 0; font-size: 1rem;">Cumulative Mean Convergence</h3>
+      <img src="{{ url_for('static', filename=plots.convergence) }}" alt="Convergence Chart"
+           style="width: 100%; border-radius: 8px; display: block; margin-bottom: 8px;">
+      <p style="margin: 0; color: #9ca3af; font-size: 0.84rem; line-height: 1.5;">
+        Tracks how the running mean settles as more sequential samples accumulate—early swings point to small-sample sensitivity.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="padding: 24px;">
+  <h2 style="margin: 0 0 8px 0; font-size: 1.4rem;">Grouped Metrics Summary ({{ rows|length }} rows)</h2>
+  <p style="margin: 0 0 16px 0; color: #9ca3af; font-size: 0.9rem; line-height: 1.55;">
+    Each row reports sample count (<strong>N</strong>), central tendency (<strong>MEAN</strong>, <strong>MEDIAN</strong>), dispersion (<strong>STD</strong>, <strong>IQR</strong>), fence thresholds (<strong>LOWER</strong>, <strong>UPPER</strong>), <strong>SKEW</strong>, and flagged <strong>OUTLIERS</strong> (%). A statistical flag marks an unusual reading for inspection rather than automatically confirming a hardware fault.
+  </p>
+
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
       <thead>
-        <tr>
-          <th>Group</th><th>Metric</th><th>Count</th><th>Mean</th><th>Median</th><th>Std</th><th>IQR</th><th>Skew</th><th>Outliers</th><th>Outlier %</th>
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.12); text-align: left; color: #9ca3af; text-transform: uppercase; font-size: 0.75rem;">
+          <th style="padding: 10px 8px;">Mode</th>
+          <th style="padding: 10px 8px;">Metric</th>
+          <th style="padding: 10px 8px;">N</th>
+          <th style="padding: 10px 8px;">Mean</th>
+          <th style="padding: 10px 8px;">Median</th>
+          <th style="padding: 10px 8px;">STD</th>
+          <th style="padding: 10px 8px;">IQR</th>
+          <th style="padding: 10px 8px;">Lower</th>
+          <th style="padding: 10px 8px;">Upper</th>
+          <th style="padding: 10px 8px;">Skew</th>
+          <th style="padding: 10px 8px;">Outliers</th>
+          <th style="padding: 10px 8px;">%</th>
         </tr>
       </thead>
       <tbody>
-        {% for r in records %}
-        <tr>
-          <td>{{ r.group }}</td><td>{{ r.metric }}</td><td>{{ r.count }}</td><td>{{ r.mean }}</td>
-          <td>{{ r.median }}</td><td>{{ r.std }}</td><td>{{ r.iqr }}</td><td>{{ r.skew }}</td>
-          <td>{{ r.outlier_count }}</td><td>{{ r.outlier_pct }}%</td>
+        {% for r in rows %}
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+          <td style="padding: 9px 8px;">{{ r.operation_mode }}</td>
+          <td style="padding: 9px 8px;">{{ r.metric }}</td>
+          <td style="padding: 9px 8px;">{{ r.n }}</td>
+          <td style="padding: 9px 8px;">{{ r.mean }}</td>
+          <td style="padding: 9px 8px;">{{ r.median }}</td>
+          <td style="padding: 9px 8px;">{{ r.std }}</td>
+          <td style="padding: 9px 8px;">{{ r.iqr }}</td>
+          <td style="padding: 9px 8px;">{{ r.lower }}</td>
+          <td style="padding: 9px 8px;">{{ r.upper }}</td>
+          <td style="padding: 9px 8px;">{{ r.skew }}</td>
+          <td style="padding: 9px 8px;">{{ r.outliers }}</td>
+          <td style="padding: 9px 8px;">{{ r.outlier_pct }}%</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-
-  <div class="grid-2">
-    <div class="card">
-      <h4>Outlier Counts by Metric & Group</h4>
-      <img src="{{ url_for('serve_outputs', filename='static/ind04_outlier_counts.png') }}" alt="Outlier Counts">
-    </div>
-    <div class="card">
-      <h4>Distribution & IQR Fences</h4>
-      <img src="{{ url_for('serve_outputs', filename='static/ind04_boxplot.png') }}" alt="Boxplot">
-    </div>
-  </div>
-
-  <div class="card">
-    <h4>Cumulative Mean Convergence Animation</h4>
-    <img src="{{ url_for('serve_outputs', filename='animations/ind04_convergence.gif') }}" alt="Convergence Animation">
-  </div>
-{% endif %}
+</div>
 {% endblock %}

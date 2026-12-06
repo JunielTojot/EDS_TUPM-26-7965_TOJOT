@@ -1,16 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Login — IND-04{% endblock %}
+{% block title %}Sign In — IND-04{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 420px; margin: 40px auto;">
-  <h2>Sign In</h2>
+<div class="card" style="max-width: 400px; margin: 56px auto; padding: 28px;">
+  <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #ef4444; font-weight: 700; margin-bottom: 6px;">
+    Process Outlier Monitor
+  </div>
+  <h2 style="margin: 0 0 6px 0; font-size: 1.45rem;">Sign In</h2>
+  <p style="margin: 0 0 22px 0; color: #9ca3af; font-size: 0.88rem;">
+    Access telemetry diagnostics and 1.5 × IQR outlier reports.
+  </p>
+
   <form method="POST">
     {{ form.hidden_tag() }}
-    <label>Username</label>
-    {{ form.username() }}
-    <label>Password</label>
-    {{ form.password() }}
-    {{ form.submit(class="btn") }}
+    <div style="margin-bottom: 16px;">
+      <label style="display: block; font-size: 0.84rem; color: #d1d5db; margin-bottom: 6px;">
+        {{ form.username.label.text }}
+      </label>
+      {{ form.username(placeholder="Enter username") }}
+    </div>
+
+    <div style="margin-bottom: 22px;">
+      <label style="display: block; font-size: 0.84rem; color: #d1d5db; margin-bottom: 6px;">
+        {{ form.password.label.text }}
+      </label>
+      {{ form.password(placeholder="Enter password") }}
+    </div>
+
+    <div style="margin-bottom: 14px;">
+      {{ form.submit(style="width: 100%;") }}
+    </div>
+
+    <p style="margin: 0; text-align: center; font-size: 0.85rem; color: #9ca3af;">
+      No account yet? <a href="{{ url_for('register') }}" style="color: #ef4444; text-decoration: none;">Register</a>
+    </p>
   </form>
-  <p style="font-size: 13px; margin-top: 14px;">No account yet? <a href="{{ url_for('register') }}" style="color:#f43f5e;">Register here</a></p>
 </div>
 {% endblock %}
